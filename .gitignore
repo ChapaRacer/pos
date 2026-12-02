@@ -1,0 +1,10 @@
+installer/
+build/
+dist/
+*.spec
+__pycache__/
+pos.db
+pos.db-journal
+last_ticket.txt
+images/
+.vscode/

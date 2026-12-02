@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Caja</title>
+    <style>
+      :root {
+        --g: #1f5c3a;
+        --r: #d6452d;
+        --bg: #f1f5f2;
+        --ink: #16231b;
+        --line: #cfdad2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.4 "Segoe UI",
+          system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        padding: 10px 14px;
+        background: var(--g);
+      }
+      nav button {
+        background: none;
+        border: 0;
+        color: #fff;
+        padding: 10px 18px;
+        font-size: 17px;
+        border-radius: 8px;
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      nav button.on {
+        background: #fff;
+        color: var(--g);
+        opacity: 1;
+        font-weight: 700;
+      }
+      nav .sp {
+        flex: 1;
+      }
+      main {
+        padding: 14px;
+        max-width: 1700px;
+        margin: auto;
+      }
+      .sale {
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        gap: 14px;
+      }
+      @media (max-width: 800px) {
+        .sale {
+          grid-template-columns: 1fr;
+        }
+      }
+      input,
+      select {
+        font: inherit;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        width: 100%;
+      }
+      button.b {
+        font: inherit;
+        font-weight: 700;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--g);
+        color: #fff;
+        cursor: pointer;
+      }
+      button.b.r {
+        background: var(--r);
+      }
+      button.b.o {
+        background: #fff;
+        color: var(--g);
+        border: 2px solid var(--g);
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+        max-height: calc(100vh / var(--z, 1) - 190px);
+        overflow: auto;
+      }
+      .prod {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-align: left;
+        padding: 14px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-left: 6px solid var(--g);
+        border-radius: 8px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .prod span,
+      .prod small,
+      .muted {
+        color: #5b6b60;
+      }
+      .prod.low {
+        border-left-color: var(--r);
+      }
+      .prod.low small {
+        color: var(--r);
+        font-weight: 700;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .line {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .line a {
+        color: var(--r);
+        cursor: pointer;
+      }
+      .total {
+        font-size: 34px;
+        font-weight: 800;
+        margin: 10px 0;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+      }
+      td,
+      th {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 14px;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 14px;
+      }
+      #prod td,
+      #prod th {
+        padding: 6px 6px;
+      }
+      #prod td:nth-child(6),
+      #prod td:nth-child(7),
+      #prod td:nth-child(10) {
+        white-space: nowrap;
+      }
+      #prod td:nth-child(10) button[data-del] {
+        margin-left: 14px;
+      }
+      #prod input,
+      #prod select {
+        padding: 7px 8px;
+      }
+      #prod .plu {
+        width: 56px !important;
+      }
+      #prod .bc {
+        width: 125px !important;
+      }
+      #prod .nm {
+        min-width: 150px;
+      }
+      #prod .pr {
+        width: 76px !important;
+      }
+      #prod .un {
+        width: 64px !important;
+      }
+      #prod .st,
+      #prod .ms {
+        width: 68px !important;
+      }
+      #prod .pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      #prod .pager .btns {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--g);
+        color: #fff;
+        padding: 14px 22px;
+        border-radius: 10px;
+        display: none;
+        font-size: 18px;
+      }
+      #toast.err {
+        background: var(--r);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 4px solid #f5a524;
+        outline-offset: 2px;
+      }
+      .prod img {
+        width: 100%;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 48px;
+        max-width: 460px;
+        margin-top: 8px;
+      }
+      .kv span:nth-child(even) {
+        text-align: right;
+      }
+      .bd {
+        font-weight: 800;
+        font-size: 1.2em;
+      }
+      .line.drw {
+        background: #fff1d6;
+        border-left: 5px solid #e0a030;
+        padding-left: 10px;
+      }
+      .panel.drw {
+        background: #fff1d6;
+        border: 2px solid #e0a030;
+      }
+      #mc,
+      #mk,
+      #mt {
+        padding: 12px 6px;
+        min-width: 0;
+      }
+      .cutb {
+        border-top: 2px solid #b9c9be;
+        margin-top: 16px;
+        padding-top: 14px;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .big {
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+      }
+      .neg {
+        color: var(--r);
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <button data-v="sale" class="on">Venta</button
+      ><button data-v="exp">Gastos</button><button data-v="cut">Cortes</button
+      ><button data-v="tix">Tickets</button
+      ><button data-v="low" id="lowtab">Faltantes</button
+      ><button data-v="prod">Productos</button
+      ><button data-v="rep">Reporte</button><span class="sp"></span
+      ><button id="zm" title="Letra mas pequena">A-</button
+      ><button id="zp" title="Letra mas grande">A+</button
+      ><button id="ptest">Reimprimir ticket</button
+      ><button id="drw">Abrir caja</button>
+    </nav>
+    <div id="remind" hidden style="background:#d6452d;color:#fff;padding:12px 18px;font-weight:700;display:flex;gap:16px;align-items:center;justify-content:center">
+      <span id="remindtxt"></span>
+      <button class="b" id="remindgo" style="background:#fff;color:#d6452d">Ir a Cortes</button>
+    </div>
+    <main>
+      <section id="sale" class="sale">
+        <div>
+          <input
+            id="q"
+            placeholder="Buscar, teclear PLU o escanear codigo de barras"
+            autofocus
+          />
+          <div id="grid"></div>
+        </div>
+        <div>
+          <div class="panel" id="wbox" hidden>
+            <b id="wname"></b>
+            <div class="row">
+              <input
+                id="w"
+                type="number"
+                step="0.001"
+                placeholder="Peso en kg"
+              /><button class="b o" id="scale">Leer y agregar</button>
+            </div>
+            <button class="b" id="addw" style="width: 100%">Agregar</button>
+          </div>
+          <div class="row">
+            <button
+              class="b"
+              id="c0"
+              style="flex: 1"
+              title="F2 cambia de venta"
+            ></button
+            ><button
+              class="b o"
+              id="c1"
+              style="flex: 1"
+              title="F2 cambia de venta"
+            ></button>
+          </div>
+          <div class="panel" id="lastsale" hidden style="border: 2px solid var(--g)"></div>
+          <div class="panel">
+            <div id="cart"></div>
+            <div class="total" id="tot">$0.00</div>
+            <div class="row">
+              <button class="b" id="mc" style="flex: 1">Efectivo</button
+              ><button class="b o" id="mk" style="flex: 1">Tarjeta</button
+              ><button class="b o" id="mt" style="flex: 1">
+                Transferencia
+              </button>
+            </div>
+            <div id="cashbox">
+              <input
+                id="rec"
+                type="number"
+                step="0.01"
+                placeholder="Recibido"
+              />
+              <div class="muted" id="chg"></div>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px"><input type="checkbox" id="doprint" checked style="width: auto" /> Imprimir ticket (F4)</label>
+            <button
+              class="b r"
+              id="pay"
+              style="width: 100%; margin-top: 10px; font-size: 20px"
+            >
+              Cobrar e imprimir
+            </button>
+            <button class="b o" id="free" style="width: 100%; margin-bottom: 8px; margin-top:10px">+ Producto sin registrar</button>
+          </div>
+        </div>
+      </section>
+      <section id="exp" hidden>
+        <div class="panel">
+          <div class="row">
+            <input
+              id="ed"
+              placeholder="Descripcion (ej. queso, jitomate)"
+            /><select id="ec" style="max-width: 180px">
+              <option>Verdura</option>
+              <option>Lacteos</option>
+              <option>Otros</option>
+              <option>Servicios</option>
+              <option>Sueldos</option></select
+            ><input
+              id="ea"
+              type="number"
+              step="0.01"
+              placeholder="Monto"
+              style="max-width: 140px"
+            />
+          </div>
+          <select id="ef" style="width: auto; margin: 8px 8px 0 0">
+            <option value="1">Pagado de la caja registradora</option>
+            <option value="0">Pagado del cajón</option>
+          </select>
+          <button class="b" id="eadd">Guardar gasto</button>
+        </div>
+        <div id="elist" class="panel"></div>
+      </section>
+      <section id="cut" hidden>
+        <div id="late"></div>
+        <div class="panel cols" id="pend"></div>
+        <div class="row">
+          <button class="b" data-cut="Manana (corte 5 pm)" data-h="17">
+            Corte 5 pm</button
+          ><button class="b" data-cut="Tarde (corte 10 pm)" data-h="22">
+            Corte 10 pm
+          </button>
+        </div>
+        <div id="cres"></div>
+        <div class="panel" id="cexp"></div>
+      </section>
+      <section id="tix" hidden>
+        <div class="row" style="align-items: center">
+          <b id="tixcount" style="flex: 1"></b>
+          <button class="b o" id="tixall">Imprimir los que faltan</button>
+          <button class="b" id="tixsel">Imprimir seleccionados</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th><input type="checkbox" id="tixchk" style="width: auto" /></th><th>Ticket</th><th>Cuándo</th><th>Pago</th><th>Productos</th><th>Total</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody id="ttb"></tbody>
+        </table>
+      </section>
+      <section id="low" hidden>
+        <div class="row" style="align-items: center">
+          <b id="lowcount" style="flex: 1"></b>
+          <button class="b" id="plow">Imprimir lista</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Producto</th><th>Existencia</th><th>Mínimo</th><th>Faltan para el mínimo</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="ltb"></tbody>
+        </table>
+      </section>
+      <section id="prod" hidden>
+        <div class="row" style="align-items: center">
+          <input
+            id="pq"
+            placeholder="Buscar producto por nombre, PLU o codigo de barras..."
+            style="max-width: 420px"
+          />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th data-s="plu" style="cursor: pointer">PLU</th>
+              <th>Codigo de barras</th>
+              <th data-s="name" style="cursor: pointer">Nombre</th>
+              <th>Precio</th>
+              <th>Unidad</th>
+              <th>Existencia</th>
+              <th>Minimo</th>
+              <th>Activo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ptb"></tbody>
+        </table>
+        <div class="pager" id="ppager"></div>
+      </section>
+      <section id="rep" hidden>
+        <div class="row">
+          <input type="date" id="rd" style="max-width: 220px" /><input
+            type="month"
+            id="rm"
+            style="max-width: 220px"
+          /><button class="b o" id="rmb">Corte mensual</button>
+        </div>
+        <div id="rout"></div>
+      </section>
+    </main>
+    <div id="toast"></div>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        money = (n) => (
+          (n = Number(n)),
+          Math.abs(n - Math.round(n)) < 0.005
+            ? "$" + Math.round(n)
+            : "$" + n.toFixed(2)
+        ),
+        esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+      let pin = "",
+        products = [],
+        cart = [],
+        sel = null,
+        method = "cash";
+      function toast(m, err) {
+        const t = $("#toast");
+        t.textContent = m;
+        t.className = err ? "err" : "";
+        t.style.display = "block";
+        setTimeout(() => (t.style.display = "none"), err ? 9000 : 2600);
+      }
+      async function api(u, m = "GET", b) {
+        const r = await fetch("/api/" + u, {
+          method: m,
+          headers: { "Content-Type": "application/json", "X-Pin": pin },
+          body: b ? JSON.stringify(b) : undefined,
+        });
+        const j = await r.json();
+        if (r.status == 401) pin = "";
+        if (pin && r.ok) {
+          const v = document.querySelector("main section:not([hidden])");
+          if (v && (v.id == "prod" || v.id == "rep")) touchPin();
+        }
+        if (!r.ok) throw new Error(j.error || "Error");
+        return j;
+      }
+      async function needAdmin() {
+        if (!pin) pin = prompt("PIN de administrador") || "";
+        try {
+          await api("admin");
+          touchPin();
+          return true;
+        } catch (e) {
+          toast(e.message, 1);
+          return false;
+        }
+      }
+      async function show(v) {
+        if ((v == "prod" || v == "rep") && !(await needAdmin())) return;
+        document
+          .querySelectorAll("section")
+          .forEach((s) => (s.hidden = s.id != v));
+        document
+          .querySelectorAll("nav [data-v]")
+          .forEach((b) => b.classList.toggle("on", b.dataset.v == v));
+        ({
+          sale: loadProducts,
+          exp: loadExp,
+          cut: loadCut,
+          prod: loadProd,
+          rep: loadRep,
+          low: loadLow,
+          tix: loadTix,
+        })[v]();
+      }
+      document
+        .querySelectorAll("nav [data-v]")
+        .forEach((b) => (b.onclick = () => show(b.dataset.v)));
+      // The admin PIN is forgotten after PIN_MS without admin work (Productos / Reporte), so there is no lock button.
+      const PIN_MS = 300000;
+      let pinTimer;
+      function touchPin() {
+        clearTimeout(pinTimer);
+        pinTimer = setTimeout(() => {
+          if (!pin) return;
+          pin = "";
+          const v = document.querySelector("main section:not([hidden])");
+          if (v && (v.id == "prod" || v.id == "rep")) show("sale");
+          toast("Admin bloqueado por inactividad");
+        }, PIN_MS);
+      }
+      // ---- sale ----
+      const low = (p) => p.min_stock > 0 && p.stock <= p.min_stock;
+      const lowList = () =>
+        products
+          .filter((p) => p.active && low(p))
+          .sort((a, b) => a.stock / a.min_stock - b.stock / b.min_stock || a.name.localeCompare(b.name, "es"));
+      function updateLowBadge() {
+        const n = lowList().length;
+        $("#lowtab").textContent = n ? `Faltantes (${n})` : "Faltantes";
+      }
+      async function loadLow() {
+        products = await api("products");
+        updateLowBadge();
+        const lo = lowList();
+        $("#lowcount").textContent = lo.length ? `${lo.length} producto(s) por agotarse` : "Todo en orden: no hay productos por agotarse";
+        $("#ltb").innerHTML = lo
+          .map((p) => {
+            const out = p.stock <= 0;
+            return `<tr${out ? ' style="background:#fde4df"' : ""}><td><b>${esc(p.name)}</b></td><td>${p.stock} ${p.unit}</td><td>${p.min_stock} ${p.unit}</td><td>${Math.max(0, +(p.min_stock - p.stock).toFixed(3))} ${p.unit}</td><td style="color:${out ? "var(--r)" : "#b26a00"};font-weight:700">${out ? "Agotado" : "Por agotarse"}</td></tr>`;
+          })
+          .join("");
+      }
+      async function loadProducts() {
+        products = await api("products");
+        grid();
+        updateLowBadge();
+        $("#q").focus();
+        $("#q").select();
+      }
+      function grid() {
+        const t = $("#q").value.toLowerCase();
+        let l = products.filter(
+          (p) =>
+            p.active &&
+            (!t ||
+              p.name.toLowerCase().includes(t) ||
+              p.plu == t ||
+              p.barcode == t),
+        );
+        if (!t)
+          l = [...l]
+            .sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name))
+            .slice(0, 20); // top 20 by recent sales
+        $("#grid").innerHTML =
+          l
+            .map(
+              (p) =>
+                `<button class="prod${low(p) ? " low" : ""}" data-id="${p.id}" tabindex="-1">${p.img ? `<img src="/img/${p.id}?v=${p.img}" loading="lazy">` : ""}<b>${esc(p.name)}</b><span>${money(p.price)} / ${p.unit}</span>${p.min_stock > 0 ? `<small>${low(p) ? "Poco: " : ""}quedan ${p.stock} ${p.unit}</small>` : ""}</button>`,
+            )
+            .join("") || '<p class="muted">Sin resultados</p>';
+      }
+      $("#q").oninput = grid;
+      $("#q").onkeydown = (e) => {
+        if (e.key == "Enter") {
+          const v = $("#q").value.trim();
+          if (!v) {
+            if (cart.length)
+              ($("#cashbox").hidden ? $("#pay") : $("#rec")).focus();
+            return;
+          }
+          const f = products.find(
+            (p) => p.active && (p.plu == v || p.barcode == v),
+          );
+          $("#q").value = "";
+          grid();
+          f ? scanAdd(f, v) : toast("Codigo no encontrado: " + v, 1);
+        }
+      }; // barcode scanners type the code + Enter
+      document.addEventListener("keydown", (e) => {
+        if (
+          !$("#sale").hidden &&
+          !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) &&
+          e.key.length == 1 &&
+          e.key != " " &&
+          !e.ctrlKey
+        )
+          $("#q").focus();
+      });
+      $("#grid").onclick = (e) => {
+        const b = e.target.closest(".prod");
+        if (b) pick(products.find((p) => p.id == b.dataset.id));
+      };
+      function pick(p) {
+        if (p.unit == "pz") {
+          const l = cart.find((l) => l.p.id == p.id);
+          l ? l.qty++ : cart.push({ p, qty: 1 });
+          drawCart();
+          return;
+        }
+        sel = p;
+        $("#wbox").hidden = false;
+        $("#wname").textContent = p.name + " (" + money(p.price) + "/kg)";
+        $("#w").value = "";
+        $("#w").focus();
+        readScale(true);
+      }
+      async function readScale(quiet) {
+        try {
+          const k = (await api("scale")).kg;
+          $("#w").value = k;
+          if (!(k > 0)) {
+            if (!quiet) toast("La bascula marca 0", 1);
+            return false;
+          }
+          return true;
+        } catch (e) {
+          if (!quiet) toast(e.message, 1);
+          return false;
+        }
+      }
+      $("#scale").onclick = async () => {
+        if (await readScale()) addW();
+      };
+      function addW() {
+        const w = parseFloat($("#w").value);
+        if (!sel || !(w > 0)) return toast("Escribe el peso", 1);
+        cart.push({ p: sel, qty: w });
+        sel = null;
+        $("#wbox").hidden = true;
+        drawCart();
+        $("#q").focus();
+        $("#q").select();
+      }
+      $("#addw").onclick = addW;
+      $("#w").onkeydown = (e) => {
+        if (e.key == "Enter") addW();
+      };
+      const total = () =>
+        Math.floor(
+          (cart.reduce((s, l) => s + Math.round(l.p.price * l.qty * 100), 0) +
+            49) /
+            100,
+        ); // whole pesos, half rounds down
+      function drawCart() {
+        $("#cart").innerHTML =
+          cart
+            .map(
+              (l, i) =>
+                `<div class="line"><span>${esc(l.p.name)}<br><small class="muted">${l.qty} ${l.p.unit} x ${money(l.p.price)}</small></span><span>${money(l.p.price * l.qty)}${l.p.unit == "pz" && l.qty > 1 ? ` <a data-dec="${i}" title="Quitar 1 pieza" style="border:1px solid var(--r);border-radius:5px;padding:1px 6px;font-weight:700;text-decoration:none">-1 pz</a>` : ""} <a data-i="${i}" style="margin-left:6px">Quitar</a></span></div>`,
+            )
+            .join("") || '<p class="muted">Carrito vacio</p>';
+        $("#tot").textContent = money(total());
+        chg();
+        tabs();
+      }
+      $("#cart").onclick = (e) => {
+        if (e.target.dataset.dec !== undefined) {
+          const i = e.target.dataset.dec;
+          if (cart[i] && cart[i].qty > 1) {
+            cart[i].qty--;
+            drawCart();
+          }
+        } else if (e.target.dataset.i !== undefined) {
+          cart.splice(e.target.dataset.i, 1);
+          drawCart();
+        }
+      };
+      function chg() {
+        const r = parseFloat($("#rec").value) || 0;
+        $("#chg").textContent = r
+          ? "Cambio: " + money(Math.max(0, r - total()))
+          : "";
+      }
+      $("#rec").oninput = chg;
+      function setM(m) {
+        method = m;
+        $("#cashbox").hidden = m != "cash";
+        $("#mc").className = "b" + (m == "cash" ? "" : " o");
+        $("#mk").className = "b" + (m == "card" ? "" : " o");
+        $("#mt").className = "b" + (m == "transfer" ? "" : " o");
+      }
+      $("#mc").onclick = () => setM("cash");
+      $("#mk").onclick = () => setM("card");
+      $("#mt").onclick = () => setM("transfer");
+      $("#pay").onclick = async () => {
+        if (!cart.length) return;
+        try {
+          const r = await api("sales", "POST", {
+            items: cart.map((l) => l.p.id ? { product_id: l.p.id, qty: l.qty } : { custom: { name: l.p.name, price: l.p.price }, qty: l.qty }),
+            method,
+            received: parseFloat($("#rec").value) || 0,
+            print: doPrint,
+          });
+          toast(
+            method == "cash"
+              ? `Cobrado ${money(r.total)} - Cambio ${money(r.change)}`
+              : `Cobrado por ${method == "card" ? "tarjeta" : "transferencia"} ${money(r.total)}`,
+          );
+          showLastSale(r, method, parseFloat($("#rec").value) || 0);
+          cart = [];
+          $("#rec").value = "";
+          drawCart();
+          loadProducts();
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      };
+      let lastScan = { v: "", t: 0 }; // a scanner in auto mode can read the same code twice: ignore repeats within 800 ms
+      async function scanAdd(p, v) {
+        const now = Date.now();
+        if (v == lastScan.v && now - lastScan.t < 800) return;
+        lastScan = { v, t: now };
+        if (p.unit == "pz") return pick(p);
+        sel = p;
+        if (await readScale(true)) addW();
+        else {
+          pick(p);
+          toast("Pon el producto en la bascula o escribe el peso", 1);
+        }
+      }
+      let carts = [[], []],
+        cur = 0; // two sales open at once; F2 or the tabs switch between them
+      const cartTot = (c) =>
+        Math.floor(
+          (c.reduce((s, l) => s + Math.round(l.p.price * l.qty * 100), 0) +
+            49) /
+            100,
+        );
+      function tabs() {
+        [0, 1].forEach((i) => {
+          const c = i == cur ? cart : carts[i],
+            b = $("#c" + i);
+          b.textContent =
+            `Venta ${i + 1}` +
+            (c.length ? ` (${c.length}) ${money(cartTot(c))}` : "");
+          b.className = "b" + (i == cur ? "" : " o");
+        });
+      }
+      function switchCart(i) {
+        if (i == cur) return;
+        carts[cur] = cart;
+        cur = i;
+        cart = carts[cur];
+        sel = null;
+        $("#wbox").hidden = true;
+        $("#rec").value = "";
+        drawCart();
+        $("#q").focus();
+      }
+      $("#c0").onclick = () => switchCart(0);
+      $("#c1").onclick = () => switchCart(1);
+      $("#plow").onclick = async () => {
+        try {
+          await api("lowstock/print", "POST");
+          toast("Lista enviada a la impresora");
+        } catch (x) {
+          toast(x.message, 1);
+        }
+      };
+      // ---- last sale stays on screen so it can be written down ----
+      const LAST_SALE_MS = 60000; // how long it stays (milliseconds)
+      let lastSaleTimer;
+      function showLastSale(r, m, rec) {
+        const names = { cash: "Efectivo", card: "Tarjeta", transfer: "Transferencia" };
+        $("#lastsale").innerHTML =
+          `<div style="display:flex;justify-content:space-between;align-items:center"><b>Venta cobrada${r.num ? " · Ticket #" + r.num : ""}</b><button class="b o" id="lsx" style="padding:4px 12px">Cerrar</button></div>` +
+          `<div class="total">${money(r.total)}</div><div class="muted">${names[m]}${m == "cash" ? ` · Recibido ${money(rec || r.total)}` : ""}</div>` +
+          (m == "cash" ? `<div style="font-size:1.4em;font-weight:800;margin-top:6px">Cambio ${money(r.change)}</div>` : "");
+        $("#lastsale").hidden = false;
+        $("#lsx").onclick = () => ($("#lastsale").hidden = true);
+        clearTimeout(lastSaleTimer);
+        lastSaleTimer = setTimeout(() => ($("#lastsale").hidden = true), LAST_SALE_MS);
+      }
+      // ---- sell something that is not registered yet ----
+      function freeSale() {
+        const name = (prompt("¿Qué se vendió? (nombre del producto sin registrar)") || "").trim();
+        if (!name) return;
+        const price = parseFloat(prompt("¿Cuánto se cobró? (pesos)"));
+        if (!(price > 0)) return toast("Escriba un monto mayor a 0", 1);
+        cart.push({ p: { id: null, name, price, unit: "pz" }, qty: 1 });
+        drawCart();
+        $("#q").focus();
+      }
+      $("#free").onclick = freeSale;
+      // ---- print the ticket or not (remembered on this computer; F4 flips it) ----
+      let doPrint = true;
+      try {
+        doPrint = localStorage.doPrint !== "0";
+      } catch (e) {}
+      function setPrint(v) {
+        doPrint = v;
+        $("#doprint").checked = v;
+        $("#pay").textContent = v ? "Cobrar e imprimir" : "Cobrar sin imprimir";
+        try {
+          localStorage.doPrint = v ? "1" : "0";
+        } catch (e) {}
+      }
+      $("#doprint").onchange = () => setPrint($("#doprint").checked);
+      setPrint(doPrint);
+      // ---- saved tickets (last 2 days): print any of them, or all that were not printed ----
+      const PAYNAMES = { cash: "Efectivo", card: "Tarjeta", transfer: "Transferencia" };
+      let tixList = [];
+      async function loadTix() {
+        tixList = await api("tickets");
+        const today = new Date().toLocaleDateString("en-CA"),
+          pending = tixList.filter((x) => !x.printed).length;
+        $("#tixcount").textContent = `${tixList.length} ticket(s) guardados · ${pending} sin imprimir`;
+        $("#tixchk").checked = false;
+        $("#ttb").innerHTML = tixList
+          .map(
+            (x) =>
+              `<tr${x.printed ? "" : ' style="background:#fff1d6"'}><td><input type="checkbox" class="tk" value="${x.id}" style="width:auto" /></td><td><b>#${x.num || x.id}</b></td><td>${x.created.slice(0, 10) == today ? "Hoy" : x.created.slice(8, 10) + "/" + x.created.slice(5, 7)} ${x.created.slice(11, 16)}</td><td>${PAYNAMES[x.method]}</td><td>${esc(x.items || "")}</td><td>${money(x.total)}</td><td style="font-weight:700;color:${x.printed ? "var(--g)" : "#b26a00"}">${x.printed ? "Impreso" : "Sin imprimir"}</td><td><button class="b o" data-id="${x.id}" style="padding:6px 12px">Imprimir</button></td></tr>`,
+          )
+          .join("");
+      }
+      async function printTix(ids) {
+        try {
+          const r = await api("tickets/print", "POST", { ids });
+          toast(`${r.n} ticket(s) enviados a la impresora`);
+          setTimeout(loadTix, 2500 + 600 * r.n);
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      }
+      $("#ttb").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (b) printTix([+b.dataset.id]);
+      };
+      $("#tixsel").onclick = () => printTix([...document.querySelectorAll(".tk:checked")].map((c) => +c.value));
+      $("#tixall").onclick = () => printTix(tixList.filter((x) => !x.printed).map((x) => x.id));
+      $("#tixchk").onchange = (e) => document.querySelectorAll(".tk").forEach((c) => (c.checked = e.target.checked));
+      // ---- expenses ----
+      async function loadExp() {
+        const l = await api("expenses");
+        $("#elist").innerHTML =
+          l
+            .map(
+              (x) =>
+                `<div class="line${x.from_drawer ? "" : " drw"}"><span>${esc(x.description)} <small class="muted">${esc(x.category)}${x.from_drawer ? "" : " (del cajón)"}</small></span><span>${money(x.amount)} <a data-d="${x.id}">Borrar</a></span></div>`,
+            )
+            .join("") +
+          `<div class="line"><b>Total de hoy</b><b>${money(l.reduce((s, x) => s + x.amount, 0))}</b></div>`;
+      }
+      $("#eadd").onclick = async () => {
+        try {
+          await api("expenses", "POST", {
+            description: $("#ed").value,
+            category: $("#ec").value,
+            amount: $("#ea").value,
+            from_drawer: $("#ef").value,
+          });
+          $("#ed").value = $("#ea").value = "";
+          toast("Gasto guardado");
+          loadExp();
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      };
+      $("#elist").onclick = async (e) => {
+        if (e.target.dataset.d && (await needAdmin())) {
+          await api("expenses/" + e.target.dataset.d, "DELETE");
+          loadExp();
+        }
+      };
+      // ---- cuts ----
+      const kv = (rows) =>
+        `<div class="kv">${rows.map(([k, v, b]) => `<span${b ? ' class="bd"' : ""}>${k}</span><span${b ? ' class="bd"' : ""}>${v}</span>`).join("")}</div>`;
+
+      const expHtml = (l) =>
+        l
+          .map(
+            (x) =>
+              `<div class="line${x.from_drawer ? "" : " drw"}"><span>${esc(x.description)} <small class="muted">${esc(x.category)}${x.from_drawer ? "" : " (del cajón)"}</small></span><span>${money(x.amount)}</span></div>`,
+          )
+          .join("") +
+        `<div class="line"><b>Total de gastos de caja de hoy</b><b>${money(l.filter((x) => x.from_drawer).reduce((s, x) => s + x.amount, 0))}</b></div>`;
+      async function loadCut() {
+        const [p, l] = await Promise.all([api("pending"), api("expenses")]);
+        $("#pend").innerHTML =
+          `<div>Efectivo<div class="big">${money(p.cash)}</div></div><div>Tarjeta<div class="big">${money(p.card)}</div></div><div>Transferencia<div class="big">${money(p.transfer)}</div></div><div>Gastos de caja<div class="big">${money(p.expenses)}</div></div><div>Efectivo esperado en caja<div class="big">${money(p.expected)}</div></div>`;
+        $("#late").innerHTML =
+          p.late_expenses.length || p.late_sales.n
+            ? `<div class="panel" style="border:2px solid var(--r)"><b style="color:var(--r)">Atencion: hay movimientos de dias anteriores sin corte. Se incluyen en este corte.</b>${p.late_sales.n ? `<div class="line"><span>${p.late_sales.n} venta(s) sin corte</span><span>${money(p.late_sales.t)}</span></div>` : ""}${p.late_expenses.map((x) => `<div class="line"><span>${esc(x.description)} <small class="muted">${x.created.slice(0, 10)}</small></span><span>${money(x.amount)}</span></div>`).join("")}</div>`
+            : "";
+        $("#cexp").innerHTML = "<b>Gastos de hoy</b>" + expHtml(l);
+        document.querySelectorAll("[data-cut]").forEach((b) => {
+          b.dataset.t = b.dataset.t || b.textContent;
+          const d = p.done.includes(b.dataset.cut);
+          const bl =
+            b.dataset.h == "22" && !p.done.some((l) => l.includes("5 pm"));
+          b.disabled = d || bl;
+          b.textContent =
+            b.dataset.t +
+            (d ? " (hecho)" : bl ? " (falta el de las 5 pm)" : "");
+        });
+      }
+      document.querySelectorAll("[data-cut]").forEach(
+        (b) =>
+          (b.onclick = async () => {
+            const now = new Date(),
+              far =
+                Math.abs(now.getHours() + now.getMinutes() / 60 - b.dataset.h) >
+                1;
+            if (
+              far &&
+              !confirm(
+                `Son las ${now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}. ¿Hacer el ${b.dataset.t.toLowerCase()} de todos modos?`,
+              )
+            )
+              return;
+            const c = prompt("Efectivo contado en caja:");
+            if (c === null) return;
+            try {
+              const r = await api("cuts", "POST", {
+                label: b.dataset.cut,
+                counted: c,
+              });
+              $("#cres").innerHTML = b.dataset.cut.includes("10 pm")
+                ? `<div class="panel"><b>Resumen del dia</b>${r.day.cuts
+                    .map(
+                      (c) =>
+                        `<div class="cutb"><b>${esc(c.label)}</b>${kv([
+                          ["Efectivo", money(c.cash)],
+                          ["Tarjeta", money(c.card)],
+                          ["Transferencia", money(c.transfer)],
+                          [
+                            "Total vendido",
+                            money(c.cash + c.card + c.transfer),
+                            1,
+                          ],
+                          ["Esperado en caja", money(c.expected)],
+                          ["Contado", money(c.counted)],
+                          ["Diferencia", money(c.counted - c.expected)],
+                        ])}</div>`,
+                    )
+                    .join("")}<div class="cutb"><b>Total del dia</b>${kv([
+                    ["Efectivo", money(r.day.cash)],
+                    ["Tarjeta", money(r.day.card)],
+                    ["Transferencia", money(r.day.transfer)],
+                    ["Ventas del dia", money(r.day.gross)],
+                    ["Gastos de caja del dia", money(r.day.expenses)],
+                    ["Resultado de caja del dia", money(r.day.net), 1],
+                  ])}</div></div>`
+                : `<div class="panel"><b>${esc(b.dataset.cut)}</b>${kv([
+                    ["Efectivo", money(r.cash)],
+                    ["Tarjeta", money(r.card)],
+                    ["Transferencia", money(r.transfer)],
+                    ["Gastos de caja", money(r.expenses)],
+                    ["Total vendido", money(r.cash + r.card + r.transfer), 1],
+                    ["Efectivo esperado en caja", money(r.expected)],
+                    ["Efectivo contado", money(r.counted)],
+                    ["Diferencia", money(r.diff)],
+                  ])}</div>`;
+              loadCut();
+            } catch (e) {
+              toast(e.message, 1);
+            }
+          }),
+      );
+      // ---- products ----
+      const capFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
+      const prow = (p) =>
+        `<tr data-id="${p.id || ""}"><td>${p.id ? `<img src="/img/${p.id}?v=${p.img}" style="${p.img ? "" : "display:none;"}width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle"> <button class="b o" data-i="img" style="padding:5px 8px">Foto</button>` : ""}</td><td><input class="plu" value="${esc(p.plu)}"></td><td><input class="bc" value="${esc(p.barcode)}" placeholder="Escanear"></td><td><input class="nm" value="${esc(p.name)}" placeholder="Nombre del producto"></td><td><input class="pr" type="number" step="0.01" value="${p.price ?? ""}"></td><td><select class="un"><option ${p.unit == "kg" ? "selected" : ""}>kg</option><option ${p.unit == "pz" ? "selected" : ""}>pz</option></select></td><td>${p.id ? `<b>${p.stock}</b> <button class="b o" data-m="add" style="padding:5px 8px">Recibir</button> <button class="b o" data-m="set" style="padding:5px 8px">Ajustar</button>` : '<input class="st" type="number" step="0.001" placeholder="0">'}</td><td><input class="ms" type="number" step="0.001" value="${p.min_stock ?? ""}"></td><td><input class="ac" type="checkbox" ${p.active != 0 ? "checked" : ""}></td><td><button class="b" style="padding:8px 12px">${p.id ? "Guardar" : "Agregar"}</button>${p.id ? ` <button class="b r" data-del="1" title="Eliminar producto" style="padding:8px 9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>` : ""}</td></tr>`;
+      let psort = "plu",
+        ppage = 1,
+        psize = 20;
+      const k = (p) => parseInt(p.plu) || 1e9;
+      const sorters = {
+        plu: (a, b) => k(a) - k(b) || a.name.localeCompare(b.name, "es"),
+        name: (a, b) => a.name.localeCompare(b.name, "es"),
+      };
+      function drawProd(keepFocus) {
+        const q = ($("#pq")?.value || "").trim().toLowerCase();
+        let list = [...products].sort(sorters[psort]);
+        if (q)
+          list = list.filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              (p.plu && p.plu.toLowerCase().includes(q)) ||
+              (p.barcode && p.barcode.toLowerCase().includes(q)),
+          );
+        const pages = Math.max(1, Math.ceil(list.length / psize));
+        if (ppage > pages) ppage = pages;
+        if (ppage < 1) ppage = 1;
+        const slice = list.slice((ppage - 1) * psize, ppage * psize);
+        $("#ptb").innerHTML = prow({}) + slice.map(prow).join("");
+        $("#ppager").innerHTML =
+          `<span class="muted">Mostrando ${slice.length} de ${list.length} producto(s)</span><div class="btns"><select id="psize" style="width:auto;padding:6px 10px">${[10, 20, 50, 100].map((n) => `<option value="${n}" ${psize == n ? "selected" : ""}>${n} por pagina</option>`).join("")}</select><button class="b o" id="pprev" style="padding:6px 12px" ${ppage <= 1 ? "disabled" : ""}>Anterior</button><span>Pagina ${ppage} de ${pages}</span><button class="b o" id="pnext" style="padding:6px 12px" ${ppage >= pages ? "disabled" : ""}>Siguiente</button></div>`;
+        document
+          .querySelectorAll("#prod th[data-s]")
+          .forEach(
+            (t) =>
+              (t.textContent =
+                (t.dataset.s == "plu" ? "PLU" : "Nombre") +
+                (t.dataset.s == psort ? " ▼" : "")),
+          );
+        if (!keepFocus) {
+          const nb = document.querySelector("#ptb .bc");
+          if (nb && !$("#prod").hidden) nb.focus();
+        }
+      }
+      async function loadProd(keepFocus) {
+        products = await api("products");
+        drawProd(keepFocus);
+      }
+      $("#pq").oninput = () => {
+        ppage = 1;
+        drawProd(true);
+      };
+      $("#ppager").onclick = (e) => {
+        if (e.target.id == "pprev" && ppage > 1) {
+          ppage--;
+          drawProd(true);
+        } else if (e.target.id == "pnext") {
+          ppage++;
+          drawProd(true);
+        }
+      };
+      $("#ppager").onchange = (e) => {
+        if (e.target.id == "psize") {
+          psize = parseInt(e.target.value) || 20;
+          ppage = 1;
+          drawProd(true);
+        }
+      };
+      document.querySelector("#prod thead").onclick = (e) => {
+        const s = e.target.dataset.s;
+        if (s) {
+          psort = s;
+          ppage = 1;
+          drawProd();
+        }
+      };
+      $("#ptb").addEventListener("input", (e) => {
+        if (e.target.classList.contains("nm") && e.target.value.length > 0) {
+          const s = e.target.selectionStart,
+            end = e.target.selectionEnd,
+            v = capFirst(e.target.value);
+          if (v !== e.target.value) {
+            e.target.value = v;
+            e.target.setSelectionRange(s, end);
+          }
+        }
+      });
+      $("#ptb").onclick = async (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const tr = b.closest("tr"),
+          g = (c) => tr.querySelector(c),
+          id = tr.dataset.id;
+        if (b.dataset.i) return pickImg(id);
+        try {
+          if (b.dataset.del) {
+            const nm = g(".nm").value.trim() || "este producto";
+            if (!confirm(`¿Eliminar "${nm}" de la lista de productos?`)) return;
+            await api("products/" + id, "DELETE");
+            toast("Producto eliminado");
+          } else if (b.dataset.m) {
+            const n = prompt(
+              b.dataset.m == "add"
+                ? "Cantidad recibida:"
+                : "Cantidad real en existencia:",
+            );
+            if (n === null || n === "") return;
+            await api(`products/${id}/stock`, "POST", {
+              qty: n,
+              mode: b.dataset.m,
+            });
+            toast("Inventario actualizado");
+          } else {
+            const d = {
+              plu: g(".plu").value.trim(),
+              barcode: g(".bc").value.trim(),
+              name: capFirst(g(".nm").value.trim()),
+              price: g(".pr").value,
+              unit: g(".un").value,
+              min_stock: g(".ms").value,
+              stock: g(".st") ? g(".st").value : 0,
+              active: g(".ac").checked ? 1 : 0,
+            };
+            if (!d.name || d.price === "")
+              throw new Error("Falta nombre o precio");
+            await api(
+              id ? "products/" + id : "products",
+              id ? "PUT" : "POST",
+              d,
+            );
+            toast("Guardado");
+          }
+          loadProd(true);
+        } catch (x) {
+          toast(x.message, 1);
+        }
+      };
+      function pickImg(id) {
+        const f = document.createElement("input");
+        f.type = "file";
+        f.accept = "image/*";
+        f.onchange = () => {
+          const im = new Image();
+          im.onload = async () => {
+            const s = Math.min(1, 320 / Math.max(im.width, im.height)),
+              c = document.createElement("canvas");
+            c.width = im.width * s;
+            c.height = im.height * s;
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            try {
+              await api(`products/${id}/image`, "POST", {
+                data: c.toDataURL("image/jpeg", 0.8),
+              });
+              toast("Foto guardada");
+              loadProd();
+            } catch (e) {
+              toast(e.message, 1);
+            }
+          };
+          im.src = URL.createObjectURL(f.files[0]);
+        };
+        f.click();
+      }
+      $("#ptest").onclick = async () => {
+        try {
+          await api("reprint", "POST");
+          toast("Ticket reimpreso");
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      };
+      $("#drw").onclick = async () => {
+        if (await needAdmin()) {
+          try {
+            await api("drawer", "POST");
+            toast("Abriendo caja");
+          } catch (e) {
+            toast(e.message, 1);
+          }
+        }
+      };
+      // ---- report ----
+      $("#rd").value = new Date().toLocaleDateString("en-CA");
+      $("#rd").onchange = loadRep;
+      async function loadRep() {
+        try {
+          const r = await api("report?date=" + $("#rd").value);
+          $("#rout").innerHTML =
+            `<div class="panel cols"><div>Ventas totales<div class="big">${money(r.gross)}</div></div><div>Efectivo<div class="big">${money(r.cash)}</div></div><div>Tarjeta<div class="big">${money(r.card)}</div></div><div>Transferencia<div class="big">${money(r.transfer)}</div></div><div>Gastos<div class="big">${money(r.expenses_total)}</div></div><div>Utilidad neta<div class="big ${r.net < 0 ? "neg" : ""}">${money(r.net)}</div></div></div>
+ <div class="panel"><b>Cortes</b>${
+   r.cuts
+     .map(
+       (c, i) =>
+         `<div class="cutb"><b>${esc(c.label)}</b> ${i == r.cuts.length - 1 ? `<a data-u="${c.id}" style="color:var(--r);cursor:pointer">Deshacer</a>` : ""}${kv(
+           [
+             ["Efectivo", money(c.cash)],
+             ["Tarjeta", money(c.card)],
+             ["Transferencia", money(c.transfer)],
+             ["Total vendido", money(c.cash + c.card + c.transfer), 1],
+             ["Esperado en caja", money(c.expected)],
+             ["Contado", money(c.counted)],
+             ["Diferencia", money(c.counted - c.expected)],
+           ],
+         )}</div>`,
+     )
+     .join("") || '<p class="muted">Sin cortes</p>'
+ }${r.pending && (r.pending.cash || r.pending.card || r.pending.transfer || r.pending.expenses) ? `<div class="line"><span>Sin corte aun</span><span>Efectivo ${money(r.pending.cash)} | Tarjeta ${money(r.pending.card)} | Transferencia ${money(r.pending.transfer)}</span></div>` : ""}${
+   r.cuts.length
+     ? `<div class="cutb"><b>Total del dia</b>${kv([
+         ["Efectivo", money(r.cash)],
+         ["Tarjeta", money(r.card)],
+         ["Transferencia", money(r.transfer)],
+         ["Ventas del dia", money(r.gross)],
+         [
+           "Gastos pagados de la caja",
+           money(
+             r.expenses
+               .filter((x) => x.from_drawer)
+               .reduce((s, x) => s + x.amount, 0),
+           ),
+         ],
+         [
+           "Resultado de caja",
+           money(
+             r.gross -
+               r.expenses
+                 .filter((x) => x.from_drawer)
+                 .reduce((s, x) => s + x.amount, 0),
+           ),
+           1,
+         ],
+       ])}<div class="panel drw" style="margin:12px 0 0">${kv([
+         [
+           "Gastos pagados del cajón (aparte)",
+           money(
+             r.expenses_total -
+               r.expenses
+                 .filter((x) => x.from_drawer)
+                 .reduce((s, x) => s + x.amount, 0),
+           ),
+         ],
+         ["Utilidad neta (todos los gastos)", money(r.net), 1],
+       ])}</div></div>`
+     : ""
+ }</div>
+ <div class="panel"><b>Gastos</b>${r.expenses.map((x) => `<div class="line${x.from_drawer ? "" : " drw"}"><span>${esc(x.description)} <small class="muted">${esc(x.category)}</small> <b style="color:${x.from_drawer ? "var(--g)" : "#b26a00"}">${x.from_drawer ? "De la caja" : "Del cajón"}</b> <small class="muted">· ${x.cut_label ? esc(x.cut_label) : "sin corte aun"}</small></span><span>${money(x.amount)}</span></div>`).join("") || '<p class="muted">Sin gastos</p>'}${
+   r.expenses.length
+     ? kv([
+         [
+           "Pagado de la caja registradora",
+           money(
+             r.expenses
+               .filter((x) => x.from_drawer)
+               .reduce((s, x) => s + x.amount, 0),
+           ),
+         ],
+         [
+           "Pagado del cajón (no resta a la caja)",
+           money(
+             r.expenses
+               .filter((x) => !x.from_drawer)
+               .reduce((s, x) => s + x.amount, 0),
+           ),
+         ],
+         ["Total gastos", money(r.expenses_total), 1],
+       ])
+     : ""
+ }</div>`;
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      }
+      $("#rout").onclick = async (e) => {
+        const id = e.target.dataset.u;
+        if (
+          id &&
+          confirm(
+            "¿Deshacer este corte? Sus ventas y gastos vuelven a quedar sin corte.",
+          )
+        ) {
+          try {
+            await api("cuts/" + id, "DELETE");
+            toast("Corte deshecho");
+            loadRep();
+          } catch (x) {
+            toast(x.message, 1);
+          }
+        }
+      };
+      let zoom = 1.25;
+      try {
+        zoom = parseFloat(localStorage.zoom) || 1.25;
+      } catch (e) {}
+      function setZ(z) {
+        zoom = Math.round(Math.min(2, Math.max(0.8, z)) * 100) / 100;
+        document.body.style.zoom = zoom;
+        document.documentElement.style.setProperty("--z", zoom);
+        try {
+          localStorage.zoom = zoom;
+        } catch (e) {}
+      }
+      $("#zm").onclick = () => setZ(zoom - 0.1);
+      $("#zp").onclick = () => setZ(zoom + 0.1);
+      setZ(zoom);
+      document.addEventListener("keydown", (e) => {
+        const k = e.key,
+          a = document.activeElement;
+        if (k == "F4" && !$("#sale").hidden) {
+          e.preventDefault();
+          setPrint(!doPrint);
+          return;
+        }
+        if (k == "F2" && !$("#sale").hidden) {
+          e.preventDefault();
+          switchCart(1 - cur);
+          return;
+        }
+        if (a.closest("nav") && (k == "ArrowRight" || k == "ArrowLeft")) {
+          const bs = [...document.querySelectorAll("nav button")],
+            i = bs.indexOf(a);
+          bs[(i + (k == "ArrowRight" ? 1 : bs.length - 1)) % bs.length].focus();
+          e.preventDefault();
+        } else if (a.id == "q" && k == "ArrowDown") {
+          const f = document.querySelector("#grid .prod");
+          if (f) {
+            f.focus();
+            e.preventDefault();
+          }
+        } else if (a.classList.contains("prod") && k.startsWith("Arrow")) {
+          e.preventDefault();
+          const ps = [...document.querySelectorAll("#grid .prod")],
+            i = ps.indexOf(a),
+            cols = ps.filter((p) => p.offsetTop == ps[0].offsetTop).length,
+            d = {
+              ArrowRight: 1,
+              ArrowLeft: -1,
+              ArrowDown: cols,
+              ArrowUp: -cols,
+            }[k];
+          if (i + d < 0) $("#q").focus();
+          else ps[Math.min(ps.length - 1, i + d)].focus();
+        } else if (k == "Escape" && (a.id == "q" || a.id == "w")) {
+          if (a.id == "w") {
+            $("#wbox").hidden = true;
+            sel = null;
+          }
+          $("#q").value = "";
+          grid();
+          $("#q").focus();
+        } else if (k == "Enter" && a.id == "rec") $("#pay").click();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (
+          !$("#prod").hidden &&
+          !/INPUT|SELECT|TEXTAREA|BUTTON/.test(
+            document.activeElement.tagName,
+          ) &&
+          e.key.length == 1 &&
+          !e.ctrlKey
+        ) {
+          const nb = document.querySelector("#ptb .bc");
+          if (nb) nb.focus();
+        }
+      }); // scan anywhere in Productos -> new product's barcode
+      $("#ptb").addEventListener("keydown", (e) => {
+        if (e.key != "Enter") return;
+        const c = e.target.classList,
+          tr = e.target.closest("tr");
+        if (c.contains("bc")) {
+          e.preventDefault();
+          const v = e.target.value.trim(),
+            dup =
+              v &&
+              products.find(
+                (p) => p.barcode == v && String(p.id) != tr.dataset.id,
+              );
+          if (dup) {
+            toast("Ese codigo ya es de: " + dup.name, 1);
+            e.target.value = "";
+            return;
+          }
+          tr.querySelector(".nm").focus();
+        } else if (
+          c.contains("plu") ||
+          c.contains("nm") ||
+          c.contains("pr") ||
+          c.contains("st") ||
+          c.contains("ms")
+        ) {
+          e.preventDefault();
+          tr.querySelector(
+            "button:not([data-m]):not([data-i]):not([data-del])",
+          ).click();
+        }
+      });
+      $("#ea").onkeydown = (e) => {
+        if (e.key == "Enter") $("#eadd").click();
+      };
+      $("#rm").value = new Date().toLocaleDateString("en-CA").slice(0, 7);
+      async function loadMonth() {
+        try {
+          const r = await api("monthly?month=" + $("#rm").value);
+          $("#rout").innerHTML =
+            `<div class="panel"><b>Corte mensual ${esc(r.month)}: caja registradora</b>${kv(
+              [
+                ["Tickets", r.n],
+                ["Efectivo", money(r.cash)],
+                ["Tarjeta", money(r.card)],
+                ["Transferencia", money(r.transfer)],
+                ["Ventas del mes", money(r.gross), 1],
+                ["Gastos pagados de la caja", money(r.drawer)],
+                ["Resultado de caja", money(r.gross - r.drawer), 1],
+              ],
+            )}</div><div class="panel drw"><b>Cajón (dinero aparte)</b>${kv([
+              ["Gastos pagados del cajón", money(r.outside)],
+              ["Total de todos los gastos", money(r.expenses)],
+              ["Utilidad neta del mes (todos los gastos)", money(r.net), 1],
+            ])}</div>
+ <div class="panel"><b>Gastos por categoria</b>${r.cats.length ? kv(r.cats.map((c) => [esc(c.category), money(c.t)])) : '<p class="muted">Sin gastos</p>'}</div>
+ <div class="panel"><b>Por dia</b><table><thead><tr><th>Fecha</th><th>Ventas</th><th>Gastos</th></tr></thead><tbody>${r.days.map((d) => `<tr><td>${d.d}</td><td>${money(d.sales)}</td><td>${money(d.exp)}</td></tr>`).join("")}</tbody></table></div>`;
+        } catch (e) {
+          toast(e.message, 1);
+        }
+      }
+      $("#rmb").onclick = loadMonth;
+      $("#rm").onchange = loadMonth;
+      setM("cash");
+      drawCart();
+      loadProducts();
+
+      // ---- reminder: the 5 pm and 10 pm cuts ----
+      const REMIND = [
+        { k: "5 pm", h: 17, n: "las 5 pm" },
+        { k: "10 pm", h: 22, n: "las 10 pm" },
+      ];
+      let lastBeep = {};
+      function beep() {
+        try {
+          const a = new (window.AudioContext || window.webkitAudioContext)(),
+            o = a.createOscillator(),
+            g = a.createGain();
+          o.connect(g);
+          g.connect(a.destination);
+          o.frequency.value = 880;
+          g.gain.value = 0.15;
+          o.start();
+          setTimeout(() => {
+            o.stop();
+            a.close();
+          }, 400);
+        } catch (e) {}
+      }
+      async function checkReminder() {
+        try {
+          const p = await api("pending"),
+            now = new Date(),
+            hr = now.getHours() + now.getMinutes() / 60;
+          const due = REMIND.find((r) => hr >= r.h && !p.done.some((l) => l.includes(r.k)));
+          $("#remind").hidden = !due;
+          if (due) {
+            $("#remindtxt").textContent = `Ya pasaron ${due.n}: falta hacer el corte de ${due.n}.`;
+            if (Date.now() - (lastBeep[due.k] || 0) > 300000) {
+              lastBeep[due.k] = Date.now();
+              beep();
+            }
+          }
+        } catch (e) {}
+      }
+      $("#remindgo").onclick = () => show("cut");
+      setInterval(checkReminder, 15000);
+      checkReminder();
+    </script>
+  </body>
+</html>
